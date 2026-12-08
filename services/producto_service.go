@@ -28,7 +28,7 @@ func (s ProductoService) ListarProductos() {
 // Buscar un producto por su ID
 func (s ProductoService) BuscarProducto(id int) {
 	for _, producto := range s.Productos {
-		if producto.ID == id {
+		if producto.GetID() == id {
 			producto.MostrarInfo()
 			return
 		}
@@ -40,7 +40,7 @@ func (s ProductoService) BuscarProducto(id int) {
 // Eliminar un producto
 func (s *ProductoService) EliminarProducto(id int) {
 	for i, producto := range s.Productos {
-		if producto.ID == id {
+		if producto.GetID() == id {
 			s.Productos = append(
 				s.Productos[:i],
 				s.Productos[i+1:]...,

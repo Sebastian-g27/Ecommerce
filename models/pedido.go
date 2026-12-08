@@ -22,7 +22,7 @@ func (p *Pedido) CalcularTotal() {
 	p.Total = 0
 
 	for _, detalle := range p.Detalles {
-		p.Total += detalle.Producto.Precio *
+		p.Total += detalle.Producto.GetPrecio() *
 			float64(detalle.Cantidad)
 	}
 }
@@ -37,7 +37,7 @@ func (p Pedido) MostrarInfo() {
 
 	for _, detalle := range p.Detalles {
 		fmt.Println(
-			detalle.Producto.Nombre,
+			detalle.Producto.GetNombre(),
 			"Cantidad:", detalle.Cantidad,
 		)
 	}

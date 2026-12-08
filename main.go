@@ -51,18 +51,16 @@ func gestionarProductos(s *services.ProductoService) {
 
 		switch opcion {
 		case "1":
-			producto := models.Producto{
-				ID:        leerEntero("ID: "),
-				Nombre:    leerTexto("Nombre: "),
-				Precio:    leerDecimal("Precio: "),
-				Stock:     leerEntero("Stock: "),
-				Categoria: leerTexto("Categoria: "),
-			}
+			id := leerEntero("Ingrese el ID del producto: ")
+			nombre := leerTexto("Ingrese el nombre del producto: ")
+			precio := leerDecimal("Ingrese el precio: ")
+			stock := leerEntero("Ingrese el stock: ")
+			categoria := leerTexto("Ingrese la categoría: ")
 
-			if producto.ID <= 0 || producto.Nombre == "" ||
-				producto.Precio <= 0 || producto.Stock < 0 ||
-				producto.Categoria == "" {
-				fmt.Println("Datos invalidos. Intente nuevamente.")
+			producto, err := models.NewProducto(id, nombre, precio, stock, categoria)
+
+			if err != nil {
+				fmt.Println("Error:", err)
 				continue
 			}
 
@@ -136,20 +134,25 @@ func main() {
 }
 func mostrarTablaProductos(productos []models.Producto) {
 	fmt.Println("\n================ LISTA DE PRODUCTOS ================")
-	fmt.Printf("%-8s %-20s %-12s %-10s %-15s\n",
+	fmt.Printf("| %-5s | %-20s | %-10s | %-8s | %-15s |\n",
 		"ID", "NOMBRE", "PRECIO", "STOCK", "CATEGORIA")
 
-	fmt.Println(strings.Repeat("-", 70))
+	fmt.Println(strings.Repeat("-", 75))
 
 	if len(productos) == 0 {
 		fmt.Println("No hay productos registrados.")
 		return
 	}
 
+	// Recorrer todos los productos registrados.
 	for _, p := range productos {
-		fmt.Printf("%-8d %-20s $%-11.2f %-10d %-15s\n",
-			p.ID, p.Nombre, p.Precio, p.Stock, p.Categoria)
+		fmt.Printf("| %-5d | %-20s | %-10.2f | %-8d | %-15s |\n",
+			p.GetID(),
+			p.GetNombre(),
+			p.GetPrecio(),
+			p.GetStock(),
+			p.GetCategoria())
 	}
 
-	fmt.Println(strings.Repeat("-", 70))
+	fmt.Println(strings.Repeat("-", 75))
 }
