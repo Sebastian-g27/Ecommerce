@@ -3,10 +3,11 @@ package models
 import (
 	"errors"
 	"fmt"
+	"strings"
 )
 
 // Producto representa un artículo del sistema E-Commerce.
-// Sus atributos privados solo pueden modificarse mediante métodos.
+// Sus atributos privados solo pueden modificarse mediante métodos controlados.
 type Producto struct {
 	id        int
 	nombre    string
@@ -15,14 +16,15 @@ type Producto struct {
 	categoria string
 }
 
-// NewProducto crea un producto validando sus datos.
+// NewProducto crea un producto y valida que sus datos sean correctos.
 func NewProducto(id int, nombre string, precio float64, stock int, categoria string) (Producto, error) {
 
+	// Validación de los datos antes de crear el producto.
 	if id <= 0 {
 		return Producto{}, errors.New("el ID debe ser mayor que cero")
 	}
 
-	if nombre == "" {
+	if strings.TrimSpace(nombre) == "" {
 		return Producto{}, errors.New("el nombre es obligatorio")
 	}
 
@@ -34,20 +36,20 @@ func NewProducto(id int, nombre string, precio float64, stock int, categoria str
 		return Producto{}, errors.New("el stock no puede ser negativo")
 	}
 
-	if categoria == "" {
+	if strings.TrimSpace(categoria) == "" {
 		return Producto{}, errors.New("la categoría es obligatoria")
 	}
 
 	return Producto{
 		id:        id,
-		nombre:    nombre,
+		nombre:    strings.TrimSpace(nombre),
 		precio:    precio,
 		stock:     stock,
-		categoria: categoria,
+		categoria: strings.TrimSpace(categoria),
 	}, nil
 }
 
-// Métodos getter para consultar los atributos.
+// Getters: permiten consultar los atributos privados del producto.
 func (p Producto) GetID() int {
 	return p.id
 }
@@ -68,7 +70,7 @@ func (p Producto) GetCategoria() string {
 	return p.categoria
 }
 
-// Permite modificar el precio con una validación.
+// SetPrecio modifica el precio únicamente si el nuevo valor es válido.
 func (p *Producto) SetPrecio(precio float64) error {
 	if precio <= 0 {
 		return errors.New("el precio debe ser mayor que cero")
@@ -78,7 +80,27 @@ func (p *Producto) SetPrecio(precio float64) error {
 	return nil
 }
 
-// Muestra la información del producto.
+// SetStock permite actualizar el inventario sin aceptar valores negativos.
+func (p *Producto) SetStock(stock int) error {
+	if stock < 0 {
+		return errors.New("el stock no puede ser negativo")
+	}
+
+	p.stock = stock
+	return nil
+}
+
+// AgregarStock incrementa las unidades disponibles del producto.
+func (p *Producto) AgregarStock(cantidad int) error {
+	if cantidad <= 0 {
+		return errors.New("la cantidad debe ser mayor que cero")
+	}
+
+	p.stock += cantidad
+	return nil
+}
+
+// MostrarInfo presenta todos los datos del producto.
 func (p Producto) MostrarInfo() {
 	fmt.Println("------- PRODUCTO -------")
 	fmt.Println("ID:", p.id)
